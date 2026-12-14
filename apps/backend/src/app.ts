@@ -1,3 +1,4 @@
+import { clerkMiddleware } from "@clerk/express";
 import express from "express";
 import cors from "cors";
 import savedDestinationRoutes from "./routes/savedDestinationRoutes";
@@ -17,6 +18,8 @@ app.use(
 
 // Parse incoming JSON requests
 app.use(express.json());
+
+app.use(clerkMiddleware());
 
 // Test route
 app.get("/", (_req, res) => {
