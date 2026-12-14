@@ -1,5 +1,6 @@
 import "./SavedDestinations.css";
 import type { FormEvent } from "react";
+import { useAuth } from "@clerk/react";
 
 import SavedDestinationForm from "./savedDestinationForm";
 import type { SavedDestination } from "../../types/SavedDestination";
@@ -32,15 +33,12 @@ const destinations = [
 /**
  * Saved Destinations component.
  *
- * Presentation: Displays the form and saved destinations.
- * Hook: Manages form state and error messages.
- * List Hook: Retrieves saved destinations through the service.
- * Context: Shares form state with the form component.
- * Service: Handles validation and business rules.
- * Repository: Handles CRUD operations and data storage.
- * SharedCountContext: Shares counter state across feature pages.
+ * Uses Clerk authentication and session tokens
+ * to communicate with the backend API.
  */
 function SavedDestinations() {
+  const { getToken } = useAuth();
+
   const { sharedCount, setSharedCount } = useSharedCount();
 
   const formState = useSavedDestinations();
@@ -57,13 +55,18 @@ function SavedDestinations() {
   const {
     savedDestinations,
     refreshSavedDestinations,
+    loading,
+    error: listError,
   } = useSavedDestinationList();
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
 
     const destinationDetails = destinations.find(
-      (destination) => destination.name === selectedDestination
+      (destination) =>
+        destination.name === selectedDestination
     );
 
     if (!destinationDetails) {
@@ -71,8 +74,7 @@ function SavedDestinations() {
       return;
     }
 
-    const newSavedDestination: SavedDestination = {
-      id: Date.now(),
+    const newSavedDestination: Omit<SavedDestination, "id"> = {
       name: destinationDetails.name,
       location: destinationDetails.location,
       lastVisited,
@@ -81,8 +83,18 @@ function SavedDestinations() {
     };
 
     try {
-      savedDestinationService.add(newSavedDestination);
-      refreshSavedDestinations();
+      const token = await getToken();
+
+      if (!token) {
+        throw new Error("Please log in first.");
+      }
+
+      await savedDestinationService.add(
+        newSavedDestination,
+        token
+      );
+
+      await refreshSavedDestinations();
       resetForm();
     } catch (error) {
       setError(
@@ -93,9 +105,33 @@ function SavedDestinations() {
     }
   };
 
-  const handleRemove = (id: number) => {
-    savedDestinationService.remove(id);
-    refreshSavedDestinations();
+  const handleRemove = async (id: number) => {
+    try {
+      setError("");
+
+      const token = await getToken();
+
+      if (!token) {
+        throw new Error("Please log in first.");
+      }
+
+      const removed = await savedDestinationService.remove(
+        id,
+        token
+      );
+
+      if (!removed) {
+        throw new Error("Destination not found.");
+      }
+
+      await refreshSavedDestinations();
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Unable to remove destination."
+      );
+    }
   };
 
   return (
@@ -139,7 +175,11 @@ function SavedDestinations() {
 
       <h3>My Favourites</h3>
 
-      {savedDestinations.length === 0 ? (
+      {loading ? (
+        <p>Loading your saved destinations...</p>
+      ) : listError ? (
+        <p role="alert">{listError}</p>
+      ) : savedDestinations.length === 0 ? (
         <p>No favourite destinations saved yet.</p>
       ) : (
         <ul className="saved-destinations__list">
