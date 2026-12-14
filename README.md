@@ -81,15 +81,15 @@ This project uses PortgreSQL for the development database.
 
 From the project root, run:
 
-```bash
+
 docker compose up -d
-```
+
 
 ### Check Database Status 
 
-```bash
+
 docker compose ps
-```
+
 
 The PostgreSQL container should be healthy.
 
@@ -106,10 +106,127 @@ Copy `apps/backend/.env.example` to `apps/backend/.env` to configure your local 
 
 ### Stop the Database
 
-```bash
+
 docker compose down
-```
 
 The database data is stored in a Docker volume.
 
 Do not use `docker compose down -v` unless you intentionally want to delete the local database data.
+
+
+## Local Setup
+
+### Prerequisites
+
+- Node.js and npm
+- Docker Desktop
+- Git
+- Access to the Travel Planner Clerk development application
+
+### 1. Clone the repository
+
+
+git clone https://github.com/kkaur136/travel-planner.git
+cd travel-planner
+
+
+For development, switch to the develop branch.
+
+
+git switch develop
+
+
+### 2. Install dependencies
+
+Install the dependencies for both applications from the project root.
+
+
+npm ci --include=optional
+
+
+### 3. Configure environment variables
+
+Create a `.env` file inside `apps/frontend` using the following variables:
+
+
+VITE_API_BASE_URL=http://localhost:3000
+VITE_CLERK_PUBLISHABLE_KEY=pk_test_Y2hlZXJmdWwtYW5lbW9uZS0yOTc4LmNsZXJrLmFjY291bnRzLmRldiQ
+
+
+Create a `.env` file inside `apps/backend` using the following variables:
+
+PORT=3000
+DATABASE_URL="postgresql://postgres:password@localhost:5433/travel_planner?schema=public"
+FRONTEND_URL=http://localhost:5173
+CLERK_PUBLISHABLE_KEY=pk_test_Y2hlZXJmdWwtYW5lbW9uZS0yOTc4LmNsZXJrLmFjY291bnRzLmRldiQ
+CLERK_SECRET_KEY=sk_test_JEtufbvtx4Ap5HmTaoD6iPJexcg15LcjtBtcq01wfy
+
+
+Use the development keys from the shared Clerk application. Environment files containing actual credentials must not be committed to GitHub.
+
+Example environment files are provided in both application directories.
+
+### 4. Start the PostgreSQL database
+
+Start Docker Desktop and run the following commands from the project root:
+
+
+docker compose up -d
+docker compose ps
+
+
+### 5. Apply database migrations
+
+Navigate to the backend directory and apply the existing migrations.
+
+
+cd apps/backend
+npx prisma migrate deploy
+npx prisma generate
+npx prisma migrate status
+
+
+Return to the project root.
+
+
+cd ../..
+
+
+### 6. Run the application
+
+Start the frontend and backend together.
+
+npm run dev
+
+
+The frontend is available at http://localhost:5173.
+
+The backend is available at http://localhost:3002.
+
+### 7. View the database
+
+To inspect database records using Prisma Studio, open another terminal and run:
+
+
+cd apps/backend
+npx prisma studio
+
+Prisma Studio is available at http://localhost:5555.
+
+### 8. Verify application builds
+
+Run the following command from the project root:
+
+
+npm run build
+
+### 9. Stop the application
+
+Press Ctrl+C to stop the running applications.
+
+To stop the PostgreSQL container, run:
+
+
+docker compose down
+
+Do not use `docker compose down -v` unless you intentionally want to remove the stored database data.
