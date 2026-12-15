@@ -1,11 +1,15 @@
 import { Router } from "express";
 import * as destinationController from "../controllers/destinationController";
+import { requireUser } from "../middleware/authMiddleware";
 import {
   validateDestination,
   validateDestinationId,
 } from "../validators/destinationValidator";
 
 const router = Router();
+
+// Require authentication for all destination routes
+router.use(requireUser);
 
 router.get(
   "/",
