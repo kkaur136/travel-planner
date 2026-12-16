@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "@clerk/react":
+import { useAuth } from "@clerk/react";
 
 import type {
     Activity,
@@ -62,7 +62,7 @@ export function useActivities() {
         }
 
         loadData();
-    }, [isLoaded, IsSignedIn, getToken]);
+    }, [isLoaded, isSignedIn, getToken]);
 
     async function loadActivities() {
         const data = await activityService.getActivities();
