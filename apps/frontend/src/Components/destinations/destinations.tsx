@@ -1,5 +1,5 @@
-
 import type { FormEvent } from "react";
+import { useAuth, SignInButton } from "@clerk/react";
 import "./destinations.css";
 import DestinationForm from "./DestinationForm";
 import { useDestinations } from "../../hooks/useDestinations";
@@ -7,6 +7,37 @@ import { useDestinationValidation } from "../../hooks/useDestinationValidation";
 import { useSharedCount } from "../../context/SharedCountContext";
 
 function Destinations() {
+    const { isLoaded, isSignedIn, userId, sessionId } = useAuth();
+
+    if (!isLoaded) {
+        return (
+            <section className="destinations">
+                <p>Loading...</p>
+            </section>
+        );
+    }
+
+    if (!isSignedIn || !userId) {
+        return (
+            <section className="destinations">
+                <h2>My Destinations</h2>
+                <p>Please sign in to view and manage your destinations.</p>
+
+                <SignInButton mode="modal">
+                    <button type="button">Sign In</button>
+                </SignInButton>
+            </section>
+        );
+    }
+
+    return (
+        <AuthenticatedDestinations
+            key={`${userId}:${sessionId}`}
+        />
+    );
+}
+
+function AuthenticatedDestinations() {
     const { sharedCount, setSharedCount } = useSharedCount();
 
     const {
@@ -38,8 +69,8 @@ function Destinations() {
 
     return (
         <section className="destinations">
-            <h2>Destinations for My France Trip</h2>
-            <p>Destinations planned for my France trip.</p>
+            <h2>My Destinations</h2>
+            <p>Plan and manage your personal travel destinations.</p>
 
             <div>
                 <p>Shared Count: {sharedCount}</p>

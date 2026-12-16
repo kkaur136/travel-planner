@@ -4,8 +4,14 @@ const API_URL = `${
     import.meta.env.VITE_API_URL || "http://localhost:3002"
 }/api/destinations`;
 
-export async function getAllDestinations(): Promise<Destination[]> {
-    const response = await fetch(API_URL);
+export async function getAllDestinations(
+    token: string
+): Promise<Destination[]> {
+    const response = await fetch(API_URL, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
 
     if (!response.ok) {
         throw new Error("Failed to retrieve destinations.");
@@ -15,12 +21,14 @@ export async function getAllDestinations(): Promise<Destination[]> {
 }
 
 export async function createDestination(
-    destination: Omit<Destination, "id">
+    destination: Omit<Destination, "id">,
+    token: string
 ): Promise<Destination> {
     const response = await fetch(API_URL, {
         method: "POST",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
         },
         body: JSON.stringify(destination)
     });
@@ -33,14 +41,16 @@ export async function createDestination(
 }
 
 export async function updateDestination(
-    updatedDestination: Destination
+    updatedDestination: Destination,
+    token: string
 ): Promise<Destination | undefined> {
     const response = await fetch(
         `${API_URL}/${updatedDestination.id}`,
         {
             method: "PUT",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
             },
             body: JSON.stringify({
                 city: updatedDestination.city,
@@ -61,10 +71,14 @@ export async function updateDestination(
 }
 
 export async function deleteDestination(
-    id: number
+    id: number,
+    token: string
 ): Promise<boolean> {
     const response = await fetch(`${API_URL}/${id}`, {
-        method: "DELETE"
+        method: "DELETE",
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
     });
 
     if (response.status === 404) {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "@clerk/react";
 
 import type {
     Activity,
@@ -11,6 +12,7 @@ import * as activityService from "../services/activityService";
 import { getAllDestinations } from "../repositories/destinationRepository";
 
 export function useActivities() {
+    const { getToken, isLoaded, isSignedIn } = useAuth();
     const [activities, setActivities] = useState<Activity[]>([]);
 
     const [destinations, setDestinations] =
@@ -21,14 +23,22 @@ export function useActivities() {
     const [error, setError] = useState("");
 
     useEffect(() => {
+        if (!isLoaded) return;
         async function loadData() {
             setError("");
 
             try {
-                const destinationData =
-                    await getAllDestinations();
+                setDestinations([]);
 
-                setDestinations(destinationData);
+                if (isSignedIn) {
+                    const token = await getToken();
+
+                    if (token) {
+                        const destinationData = 
+                            await getAllDestinations(token);
+                        setDestinations(destinationData);
+                    }
+                }
             } catch (error) {
                 console.error("Destination loading error:", error);
                 setError("Failed to load destinations.");
@@ -52,7 +62,7 @@ export function useActivities() {
         }
 
         loadData();
-    }, []);
+    }, [isLoaded, isSignedIn, getToken]);
 
     async function loadActivities() {
         const data = await activityService.getActivities();

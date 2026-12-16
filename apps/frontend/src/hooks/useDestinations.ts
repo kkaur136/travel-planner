@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
+import { useAuth } from "@clerk/react";
 import type { Destination } from "../types/Destination";
+
 import {
     getDestinations,
     addNewDestination,
@@ -8,6 +10,8 @@ import {
 } from "../services/destinationService";
 
 export function useDestinations() {
+    const { isLoaded, isSignedIn, getToken, userId } = useAuth();
+
     const [destinations, setDestinations] = useState<Destination[]>([]);
     const [city, setCity] = useState<string>("");
     const [country, setCountry] = useState<string>("");
@@ -16,21 +20,56 @@ export function useDestinations() {
     const [editingId, setEditingId] = useState<number | null>(null);
 
     useEffect(() => {
+        let cancelled = false;
+
+        setDestinations([]);
+        setCity("");
+        setCountry("");
+        setEditingId(null);
+        setError("");
+
+        if (!isLoaded) {
+            setLoading(true);
+            return;
+        }
+
+        if (!isSignedIn) {
+            setLoading(false);
+            return;
+        }
+
+        setLoading(true);
+
         const loadDestinations = async () => {
             try {
-                const data = await getDestinations();
-                setDestinations(data);
+                const token = await getToken();
+
+                if (!token) {
+                    throw new Error("Authentication required.");
+                }
+
+                const data = await getDestinations(token);
+
+                if (!cancelled) {
+                    setDestinations(data);
+                }
             } catch (error) {
-                if (error instanceof Error) {
+                if (!cancelled && error instanceof Error) {
                     setError(error.message);
                 }
             } finally {
-                setLoading(false);
+                if (!cancelled) {
+                    setLoading(false);
+                }
             }
         };
 
         loadDestinations();
-    }, []);
+
+        return () => {
+            cancelled = true;
+        };
+    }, [isLoaded, isSignedIn, userId, getToken]);
 
     const handleStartEdit = (destination: Destination) => {
         setEditingId(destination.id);
@@ -48,11 +87,18 @@ export function useDestinations() {
 
     const handleAddDestination = async () => {
         try {
+            const token = await getToken();
+
+            if (!isSignedIn || !token) {
+                throw new Error("Please sign in first.");
+            }
+
             if (editingId !== null) {
                 const updatedDestination = await editDestination(
                     editingId,
                     city,
-                    country
+                    country,
+                    token
                 );
 
                 if (!updatedDestination) {
@@ -70,7 +116,8 @@ export function useDestinations() {
             } else {
                 const newDestination = await addNewDestination(
                     city,
-                    country
+                    country,
+                    token
                 );
 
                 setDestinations(previous => [
@@ -90,7 +137,13 @@ export function useDestinations() {
 
     const handleRemoveDestination = async (id: number) => {
         try {
-            const deleted = await removeDestination(id);
+            const token = await getToken();
+
+            if (!isSignedIn || !token) {
+                throw new Error("Please sign in first.");
+            }
+
+            const deleted = await removeDestination(id, token);
 
             if (deleted) {
                 setDestinations(previous =>
@@ -123,6 +176,8 @@ export function useDestinations() {
         setError,
         loading,
         editingId,
+        isLoaded,
+        isSignedIn,
         handleStartEdit,
         handleCancelEdit,
         handleAddDestination,

@@ -26,13 +26,16 @@ export function validateDestination(
     return "";
 }
 
-export async function getDestinations(): Promise<Destination[]> {
-    return getAllDestinations();
+export async function getDestinations(
+    token: string
+): Promise<Destination[]> {
+    return getAllDestinations(token);
 }
 
 export async function addNewDestination(
     city: string,
-    country: string
+    country: string,
+    token: string
 ): Promise<Destination> {
     const validationError = validateDestination(city, country);
 
@@ -43,13 +46,14 @@ export async function addNewDestination(
     return createDestination({
         city: city.trim(),
         country: country.trim()
-    });
+    }, token);
 }
 
 export async function editDestination(
     id: number,
     city: string,
-    country: string
+    country: string,
+    token: string
 ): Promise<Destination | undefined> {
     const validationError = validateDestination(city, country);
 
@@ -61,11 +65,12 @@ export async function editDestination(
         id,
         city: city.trim(),
         country: country.trim()
-    });
+    }, token);
 }
 
 export async function removeDestination(
-    id: number
+    id: number,
+    token: string
 ): Promise<boolean> {
-    return deleteDestination(id);
+    return deleteDestination(id, token);
 }
