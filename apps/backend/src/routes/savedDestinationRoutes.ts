@@ -1,5 +1,5 @@
-
 import { Router } from "express";
+import { requireUser } from "../middleware/authMiddleware";
 import {
   getAll,
   getById,
@@ -9,6 +9,8 @@ import {
 } from "../controllers/savedDestinationController";
 
 const router = Router();
+
+router.use(requireUser);
 
 router.get("/", getAll);
 router.get("/:id", getById);

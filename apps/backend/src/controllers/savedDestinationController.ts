@@ -1,11 +1,12 @@
-
 import { Request, Response } from "express";
 import * as repository from "../repositories/savedDestinationRepository";
 
 // GET all saved destinations
 export const getAll = async (_req: Request, res: Response) => {
   try {
-    const destinations = await repository.getAllSavedDestinations();
+    const destinations = await repository.getAllSavedDestinations(
+      res.locals.userId
+    );
     res.status(200).json(destinations);
   } catch (error) {
     console.error("Failed to retrieve destinations:", error);
@@ -23,7 +24,10 @@ export const getById = async (req: Request, res: Response) => {
   }
 
   try {
-    const destination = await repository.getSavedDestinationById(id);
+    const destination = await repository.getSavedDestinationById(
+      id,
+      res.locals.userId
+    );
 
     if (!destination) {
       res.status(404).json({ message: "Destination not found" });
@@ -62,7 +66,10 @@ export const create = async (req: Request, res: Response) => {
   }
 
   try {
-    const destination = await repository.createSavedDestination(fields);
+    const destination = await repository.createSavedDestination(
+      fields,
+      res.locals.userId
+    );
     res.status(201).json(destination);
   } catch (error) {
     console.error("Failed to create destination:", error);
@@ -101,14 +108,21 @@ export const update = async (req: Request, res: Response) => {
   }
 
   try {
-    const existing = await repository.getSavedDestinationById(id);
+    const existing = await repository.getSavedDestinationById(
+      id,
+      res.locals.userId
+    );
 
     if (!existing) {
       res.status(404).json({ message: "Destination not found" });
       return;
     }
 
-    const destination = await repository.updateSavedDestination(id, data);
+    const destination = await repository.updateSavedDestination(
+      id,
+      data,
+      res.locals.userId
+    );
     res.status(200).json(destination);
   } catch (error) {
     console.error("Failed to update destination:", error);
@@ -126,14 +140,20 @@ export const remove = async (req: Request, res: Response) => {
   }
 
   try {
-    const existing = await repository.getSavedDestinationById(id);
+    const existing = await repository.getSavedDestinationById(
+      id,
+      res.locals.userId
+    );
 
     if (!existing) {
       res.status(404).json({ message: "Destination not found" });
       return;
     }
 
-    await repository.deleteSavedDestination(id);
+    await repository.deleteSavedDestination(
+      id,
+      res.locals.userId
+    );
     res.status(204).send();
   } catch (error) {
     console.error("Failed to delete destination:", error);

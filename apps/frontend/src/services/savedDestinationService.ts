@@ -1,4 +1,3 @@
-
 import type { SavedDestination } from "../types/SavedDestination";
 
 import {
@@ -8,11 +7,14 @@ import {
 } from "../repositories/savedDestinationRepository";
 
 export const savedDestinationService = {
-  getAll: (): SavedDestination[] => {
-    return getSavedDestinations();
+  getAll: async (token: string): Promise<SavedDestination[]> => {
+    return getSavedDestinations(token);
   },
 
-  add: (destination: SavedDestination): void => {
+  add: async (
+    destination: Omit<SavedDestination, "id">,
+    token: string
+  ): Promise<void> => {
     if (!destination.name.trim()) {
       throw new Error("Please select a destination.");
     }
@@ -21,7 +23,9 @@ export const savedDestinationService = {
       throw new Error("Please select a valid rating.");
     }
 
-    const alreadySaved = getSavedDestinations().some(
+    const savedDestinations = await getSavedDestinations(token);
+
+    const alreadySaved = savedDestinations.some(
       (saved) =>
         saved.name.toLowerCase() === destination.name.toLowerCase()
     );
@@ -30,10 +34,13 @@ export const savedDestinationService = {
       throw new Error("This destination is already in your favourites.");
     }
 
-    createSavedDestination(destination);
+    await createSavedDestination(destination, token);
   },
 
-  remove: (id: number): boolean => {
-    return deleteSavedDestination(id);
+  remove: async (
+    id: number,
+    token: string
+  ): Promise<boolean> => {
+    return deleteSavedDestination(id, token);
   },
 };

@@ -1,30 +1,36 @@
-
 import prisma from "../lib/prisma";
 
-// Get all saved destinations
-export const getAllSavedDestinations = async () => {
+// Get all saved destinations for the logged-in user
+export const getAllSavedDestinations = async (userId: number) => {
   return prisma.savedDestination.findMany({
+    where: { userId },
     orderBy: { createdAt: "desc" },
   });
 };
 
 // Get one saved destination
-export const getSavedDestinationById = async (id: number) => {
-  return prisma.savedDestination.findUnique({
-    where: { id },
+export const getSavedDestinationById = async (
+  id: number,
+  userId: number
+) => {
+  return prisma.savedDestination.findFirst({
+    where: { id, userId },
   });
 };
 
 // Create a new saved destination
-export const createSavedDestination = async (data: {
-  name: string;
-  location: string;
-  lastVisited: string;
-  rating: string;
-  note: string;
-}) => {
+export const createSavedDestination = async (
+  data: {
+    name: string;
+    location: string;
+    lastVisited: string;
+    rating: string;
+    note: string;
+  },
+  userId: number
+) => {
   return prisma.savedDestination.create({
-    data,
+    data: { ...data, userId },
   });
 };
 
@@ -37,17 +43,21 @@ export const updateSavedDestination = async (
     lastVisited: string;
     rating: string;
     note: string;
-  }>
+  }>,
+  userId: number
 ) => {
   return prisma.savedDestination.update({
-    where: { id },
+    where: { id, userId },
     data,
   });
 };
 
 // Delete a saved destination
-export const deleteSavedDestination = async (id: number) => {
+export const deleteSavedDestination = async (
+  id: number,
+  userId: number
+) => {
   return prisma.savedDestination.delete({
-    where: { id },
+    where: { id, userId },
   });
 };

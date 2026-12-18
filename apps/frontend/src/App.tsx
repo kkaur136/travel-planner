@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router-dom";
+import { Show, SignInButton } from "@clerk/react";
 import "./App.css";
 
 import Layout from "./Components/layout/Layout";
@@ -30,7 +31,28 @@ function App() {
 
           <Route
             path="saved-destinations"
-            element={<SavedDestinations />}
+            element={
+              <>
+                <Show when="signed-in">
+                  <SavedDestinations />
+                </Show>
+
+                <Show when="signed-out">
+                  <section>
+                    <h2>Saved Destinations</h2>
+
+                    <p>
+                      Please log in to access your personal
+                      saved destinations.
+                    </p>
+
+                    <SignInButton mode="modal">
+                      <button>Login</button>
+                    </SignInButton>
+                  </section>
+                </Show>
+              </>
+            }
           />
         </Route>
       </Routes>
