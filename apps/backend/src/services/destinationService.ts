@@ -1,37 +1,47 @@
 import prisma from "../lib/prisma";
 
-export const getAllDestinations = async () => {
-  return prisma.destination.findMany();
+export const getAllDestinations = async (userId: number) => {
+  return prisma.destination.findMany({
+    where: { userId },
+  });
 };
 
-export const getDestinationById = async (id: number) => {
+export const getDestinationById = async (
+  id: number,
+  userId: number
+) => {
   return prisma.destination.findUnique({
-    where: { id },
+    where: { id, userId },
   });
 };
 
 export const createDestination = async (
   city: string,
-  country: string
+  country: string,
+  userId: number
 ) => {
   return prisma.destination.create({
-    data: { city, country },
+    data: { city, country, userId },
   });
 };
 
 export const updateDestination = async (
   id: number,
   city: string,
-  country: string
+  country: string,
+  userId: number
 ) => {
   return prisma.destination.update({
-    where: { id },
+    where: { id, userId },
     data: { city, country },
   });
 };
 
-export const deleteDestination = async (id: number) => {
+export const deleteDestination = async (
+  id: number,
+  userId: number
+) => {
   return prisma.destination.delete({
-    where: { id },
+    where: { id, userId },
   });
 };

@@ -6,8 +6,10 @@ export const getAllDestinations = async (
   res: Response
 ) => {
   try {
+    const userId = res.locals.userId;
+
     const destinations =
-      await destinationService.getAllDestinations();
+      await destinationService.getAllDestinations(userId);
 
     res.status(200).json(destinations);
   } catch (error) {
@@ -22,9 +24,11 @@ export const getDestinationById = async (
   res: Response
 ) => {
   try {
+    const userId = res.locals.userId;
     const id = Number(req.params.id);
+
     const destination =
-      await destinationService.getDestinationById(id);
+      await destinationService.getDestinationById(id, userId);
 
     if (!destination) {
       res.status(404).json({
@@ -46,10 +50,15 @@ export const createDestination = async (
   res: Response
 ) => {
   try {
+    const userId = res.locals.userId;
     const { city, country } = req.body;
 
     const destination =
-      await destinationService.createDestination(city, country);
+      await destinationService.createDestination(
+        city,
+        country,
+        userId
+      );
 
     res.status(201).json(destination);
   } catch (error) {
@@ -64,11 +73,12 @@ export const updateDestination = async (
   res: Response
 ) => {
   try {
+    const userId = res.locals.userId;
     const id = Number(req.params.id);
     const { city, country } = req.body;
 
     const existing =
-      await destinationService.getDestinationById(id);
+      await destinationService.getDestinationById(id, userId);
 
     if (!existing) {
       res.status(404).json({
@@ -81,7 +91,8 @@ export const updateDestination = async (
       await destinationService.updateDestination(
         id,
         city,
-        country
+        country,
+        userId
       );
 
     res.status(200).json(destination);
@@ -97,10 +108,11 @@ export const deleteDestination = async (
   res: Response
 ) => {
   try {
+    const userId = res.locals.userId;
     const id = Number(req.params.id);
 
     const existing =
-      await destinationService.getDestinationById(id);
+      await destinationService.getDestinationById(id, userId);
 
     if (!existing) {
       res.status(404).json({
@@ -109,7 +121,7 @@ export const deleteDestination = async (
       return;
     }
 
-    await destinationService.deleteDestination(id);
+    await destinationService.deleteDestination(id, userId);
 
     res.status(204).send();
   } catch (error) {
