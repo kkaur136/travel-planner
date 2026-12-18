@@ -1,6 +1,5 @@
 import { Router } from "express";
-import { getAuth } from "@clerk/express";
-
+import { requireUser } from "../middleware/authMiddleware";
 import {
   getAll,
   getById,
@@ -11,19 +10,7 @@ import {
 
 const router = Router();
 
-// Require an authenticated user
-router.use((req, res, next) => {
-  const { userId } = getAuth(req);
-
-  if (!userId) {
-    res.status(401).json({
-      message: "Authentication required.",
-    });
-    return;
-  }
-
-  next();
-});
+router.use(requireUser);
 
 router.get("/", getAll);
 router.get("/:id", getById);
